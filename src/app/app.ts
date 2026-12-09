@@ -49,11 +49,6 @@ export default (app: Application, cluster: Cluster, factoryConfig: FactoryContex
       }
     }, { provider })
 
-    // Return the fixed name, not the Secret's metadata.name output: an output would make
-    // every deployment depend on the Secret and Pulumi would then replace the dependent deployments too.
-    // before: Deployment ← secretRef.name = Output("for-landing", from: Secret) → dependency
-    // now:  Deployment ← secretRef.name = "for-landing" → no dependency
-    // see platoform-pulumi/src/app/deployment.ts:17 `secrets?: string | null;`
     return name
   }
 
