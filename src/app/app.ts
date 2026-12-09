@@ -39,13 +39,22 @@ export default (app: Application, cluster: Cluster, factoryConfig: FactoryContex
       return null
     }
 
-    return new k8s.core.v1.Secret(app.name, {
+    const name = `for-${app.name}`
+
+    new k8s.core.v1.Secret(app.name, {
       stringData: environment,
       metadata: {
-        name: `for-${app.name}`,
+        name,
         namespace,
       }
-    }, { provider }).metadata.name
+    }, { provider })
+
+    // Return the fixed name, not the Secret's metadata.name output: an output would make
+    // every deployment depend on the Secret and Pulumi would then replace the dependent deployments too.
+    // before: Deployment ← secretRef.name = Output("for-landing", from: Secret) → dependency
+    // now:  Deployment ← secretRef.name = "for-landing" → no dependency
+    // see platoform-pulumi/src/app/deployment.ts:17 `secrets?: string | null;`
+    return name
   }
 
 
