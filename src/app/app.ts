@@ -39,13 +39,17 @@ export default (app: Application, cluster: Cluster, factoryConfig: FactoryContex
       return null
     }
 
-    return new k8s.core.v1.Secret(app.name, {
+    const name = `for-${app.name}`
+
+    new k8s.core.v1.Secret(app.name, {
       stringData: environment,
       metadata: {
-        name: `for-${app.name}`,
+        name,
         namespace,
       }
-    }, { provider }).metadata.name
+    }, { provider })
+
+    return name
   }
 
 
